@@ -1,0 +1,42 @@
+#
+# Fit the pre-merger and joint downstream helix collections with the standard KinKal fit.
+#
+#include "Production/JobConfig/recoMC/OnSpill.fcl"
+#include "Offline/TrkPatRec/fcl/jointHelixSeed.fcl"
+
+# Build the joint seeds from Offline tracker and calo time clusters. This
+# collection can recover a track even if a different seed fired Online.
+physics.producers.IndGroups : {
+  @table::physics.producers.SharedRawTC
+  rawHits : makeSH
+  timeClusterSources : [ TZClusterFinder, CalTimePeakFinderDe ]
+  sourceHitCollections : [ flagPH, makePH ]
+}
+physics.producers.IndJoint : {
+  @table::physics.producers.NewSeeds
+  rawHits : makeSH
+  clusterHits : makeSH
+  timeClusters : IndGroups
+}
+
+# Run the standard downstream fit on each finder's seeds before the helix
+# merger chooses among overlapping candidates. FitJoint applies the same
+# fitter to the two joint seed collections.
+physics.producers.FitUnmerged : @local::physics.producers.KKDe
+physics.producers.FitUnmerged.ModuleSettings.HelixSeedCollections : [
+  "AgnosticHelixFinder", "CalHelixFinderDe", "HelixFinderDe"
+]
+physics.producers.FitJoint : @local::physics.producers.KKDe
+physics.producers.FitJoint.ModuleSettings.HelixSeedCollections : [ "IndJoint", "IndJoint:protected" ]
+
+physics.RecoPath : [
+  @sequence::Reconstruction.PreTrk, @sequence::Reconstruction.OnSpillTrk, LHFilter,
+  IndGroups, IndJoint, FitUnmerged, FitJoint, SelectReco, @sequence::RecoMC.MCReco
+]
+physics.producers.SelectReco.KalSeedCollections : [
+  @sequence::physics.producers.SelectReco.KalSeedCollections, FitUnmerged, FitJoint
+]
+outputs.LoopHelixOutput.outputCommands : [
+  @sequence::outputs.LoopHelixOutput.outputCommands,
+  "keep mu2e::KalSeeds_FitUnmerged_*_*", "keep mu2e::KalSeeds_FitJoint_*_*"
+]

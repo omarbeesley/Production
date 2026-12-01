@@ -1,0 +1,11 @@
+#include "Production/JobConfig/recoMC/OnSpillJointDe.fcl"
+#include "Offline/TrkReco/fcl/conversionTrackRepresentatives.fcl"
+
+physics.RecoPath : [
+  @sequence::physics.RecoPath, ConversionFitGroups, MergedDeMinus, MergedDePlus
+]
+# Store references to the original fits, preserving their hit and MC associations.
+outputs.LoopHelixOutput.outputCommands : [
+  @sequence::outputs.LoopHelixOutput.outputCommands,
+  "keep *_MergedDeMinus_*_*", "keep *_MergedDePlus_*_*"
+]
