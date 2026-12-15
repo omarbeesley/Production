@@ -1,0 +1,23 @@
+# Keep the same trigger references when retriggered MC is processed Offline.
+BEGIN_PROLOG
+JointTriggerProducts : [
+  "keep mu2e::TriggerInfos_*TriggerInfoMerger_*_Retrigger",
+  "keep mu2e::KalSeeds_FullFitA_*_Retrigger",
+  "keep mu2e::KalSeeds_FullFitAT_*_Retrigger",
+  "keep mu2e::HelixSeeds_PickedA_*_Retrigger",
+  "keep mu2e::HelixSeeds_PickedAT_*_Retrigger",
+  "keep mu2e::HelixSeeds_NewSeeds_*_Retrigger",
+  "keep mu2e::TimeClusters_NewSeeds_*_Retrigger",
+  "keep mu2e::TimeClusters_SharedRawTC_*_Retrigger",
+  # The optional IPA path also uses the raw time clusters.
+  "keep mu2e::HelixSeeds_JointIpaSeeds_*_Retrigger",
+  "keep mu2e::TimeClusters_JointIpaSeeds_*_Retrigger",
+  "keep mu2e::TimeClusters_TrigTZClusterFinder_*_Retrigger",
+  # CPR time clusters index panel hits. Preserve the parents down to the straws.
+  "keep mu2e::HelixSeeds_TrigCalHelixFinderDe_*_Retrigger",
+  "keep mu2e::TimeClusters_TrigCalTimePeakFinder_*_Retrigger",
+  "keep mu2e::ComboHitCollection_TrigFlagPH_*_Retrigger",
+  "keep mu2e::ComboHitCollection_TrigMakePH_*_Retrigger",
+  "keep mu2e::ComboHitCollection_TrigMakeSH_*_Retrigger"
+]
+END_PROLOG

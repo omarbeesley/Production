@@ -1,0 +1,3 @@
+# Run the optional absorber calibration alongside the four Run 1A conversion paths.
+#include "Production/JobConfig/digitize/OnSpillJointConversionMDC.fcl"
+#include "mu2e-trig-config/core/jointIpaWideStandalone.fcl"

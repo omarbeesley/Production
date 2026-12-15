@@ -1,0 +1,23 @@
+# Four downstream conversion paths on the Run 1A MDC digitized simulation.
+#include "Production/JobConfig/digitize/jointTriggerProducts.fcl"
+#include "Production/JobConfig/digitize/OnSpillRetrigger.fcl"
+#include "mu2e-trig-config/core/conversionPaths.fcl"
+#include "mu2e-trig-config/core/conversionHitMinimum.fcl"
+
+# These signal and unbiased samples were written on DigitizePath.
+physics.filters.TriggerableTrigger.TriggerNames : [ "DigitizePath" ]
+physics.trigger_paths : [ TriggerablePath, cpr_TrkDe_80m70p, cpr_TrkDe_80m70p_D0200,
+                          apr_TrkDe_80m70p, apr_TrkDe_80m70p_D0200 ]
+
+services.DbService.purpose : "Sim_best"
+services.DbService.version : "v2_0"
+services.GeometryService.bFieldFile : "Offline/Mu2eG4/geom/bfgeom_reco_v01.txt"
+services.ProditionsService.alignedTracker.useDb : true
+services.ProditionsService.trackerStatus.Settings.useDb : true
+services.ProditionsService.strawElectronics.useDb : true
+services.ProditionsService.strawElectronics.overrideDbTimeOffsets : true
+
+outputs.Output.outputCommands : [
+  @sequence::outputs.Output.outputCommands,
+  @sequence::JointTriggerProducts
+]

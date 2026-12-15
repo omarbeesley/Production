@@ -1,19 +1,25 @@
 #
 # Fit the pre-merger and joint downstream helix collections with the standard KinKal fit.
 #
+#include "Offline/TrkPatRec/fcl/jointFinderProfiles.fcl"
+#include "Production/JobConfig/digitize/jointTriggerProducts.fcl"
 #include "Production/JobConfig/recoMC/OnSpill.fcl"
-#include "Offline/TrkPatRec/fcl/jointHelixSeed.fcl"
+
+# Run 1A MDC2025be_best_v2_0 digis. Override both settings for other campaigns.
+services.DbService.purpose : "Sim_best"
+services.DbService.version : "v2_0"
 
 # Build the joint seeds from Offline tracker and calo time clusters. This
 # collection can recover a track even if a different seed fired Online.
 physics.producers.IndGroups : {
-  @table::physics.producers.SharedRawTC
+  module_type : MergeTimeClusterHits
+  IncludeAdditional : true
   rawHits : makeSH
   timeClusterSources : [ TZClusterFinder, CalTimePeakFinderDe ]
   sourceHitCollections : [ flagPH, makePH ]
 }
 physics.producers.IndJoint : {
-  @table::physics.producers.NewSeeds
+  @table::JointRun1AOffline
   rawHits : makeSH
   clusterHits : makeSH
   timeClusters : IndGroups
@@ -38,5 +44,20 @@ physics.producers.SelectReco.KalSeedCollections : [
 ]
 outputs.LoopHelixOutput.outputCommands : [
   @sequence::outputs.LoopHelixOutput.outputCommands,
-  "keep mu2e::KalSeeds_FitUnmerged_*_*", "keep mu2e::KalSeeds_FitJoint_*_*"
+  @sequence::JointTriggerProducts,
+  # Keep the endpoints of the KalSeed-to-HelixSeed associations and the
+  # time clusters and hit collections indexed by those source helices.
+  "keep mu2e::KalSeeds_FitUnmerged_*_*", "keep mu2e::KalSeeds_FitJoint_*_*",
+  "keep mu2e::HelixSeeds_AgnosticHelixFinder_*_*",
+  "keep mu2e::HelixSeeds_CalHelixFinderDe_*_*",
+  "keep mu2e::HelixSeeds_HelixFinderDe_*_*",
+  "keep mu2e::HelixSeeds_IndJoint_*_*",
+  "keep mu2e::TimeClusters_TZClusterFinder_*_*",
+  "keep mu2e::TimeClusters_CalTimePeakFinderDe_*_*",
+  "keep mu2e::TimeClusters_TimeClusterFinderDe_*_*",
+  "keep mu2e::TimeClusters_IndGroups_*_*",
+  "keep mu2e::TimeClusters_IndJoint_*_*",
+  "keep mu2e::ComboHitCollection_makeSH_*_*",
+  "keep mu2e::ComboHitCollection_makePH_*_*",
+  "keep mu2e::ComboHitCollection_flagPH_*_*"
 ]

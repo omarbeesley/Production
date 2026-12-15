@@ -1,5 +1,29 @@
 #include "Production/JobConfig/recoMC/OnSpillJointDe.fcl"
-#include "Offline/TrkReco/fcl/conversionTrackRepresentatives.fcl"
+# Resolve alternate downstream electron fits separately for the two charge hypotheses.
+physics.producers.ConversionFitGroups : {
+  module_type : TrackMatching
+  TrackCollections : [ KKDe, KKUe, KKDmu, KKUmu, FitUnmerged, FitJoint ]
+  overlapThreshold : 0.5
+  useIndices : true
+}
+physics.producers.MergedDeMinus : {
+  module_type : TrackResolution
+  TrackClusterCollection : ConversionFitGroups
+  TrackCollections : @local::physics.producers.ConversionFitGroups.TrackCollections
+  Selector : {
+    tool_type : ConversionKalSeedSelector
+    pdgId : 11
+    minActiveHits : 12
+    minActiveFraction : 0.8
+    minFitConsistency : 0.001
+    minMomentum : 75.0
+    maxMomentumError : 0.5
+    maxTimeError : 0.9
+  }
+}
+physics.producers.MergedDePlus : @local::physics.producers.MergedDeMinus
+physics.producers.MergedDePlus.Selector.pdgId : -11
+physics.producers.MergedDePlus.Selector.minMomentum : 70.0
 
 physics.RecoPath : [
   @sequence::physics.RecoPath, ConversionFitGroups, MergedDeMinus, MergedDePlus
